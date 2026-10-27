@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="6" failures="0" errors="0" time="0.021405291">
+    <testsuite name="src/api.test.ts" timestamp="2026-10-24T20:13:45.405Z" hostname="SHRIBHAGWANs-MacBook-Air.local" tests="3" failures="0" errors="0" skipped="0" time="0.010554">
+        <testcase classname="src/api.test.ts" name="API client &gt; adds the JWT to protected requests" time="0.009047625">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API client &gt; reports server validation errors" time="0.000632333">
+        </testcase>
+        <testcase classname="src/api.test.ts" name="API client &gt; accepts an empty successful response from mutation endpoints" time="0.000168125">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/browserBroadcast.test.ts" timestamp="2026-10-24T20:13:45.405Z" hostname="SHRIBHAGWANs-MacBook-Air.local" tests="3" failures="0" errors="0" skipped="0" time="0.010851291">
+        <testcase classname="src/browserBroadcast.test.ts" name="browser broadcasting connection lifecycle &gt; sends authenticated SDP and returns a connected peer" time="0.0089145">
+        </testcase>
+        <testcase classname="src/browserBroadcast.test.ts" name="browser broadcasting connection lifecycle &gt; does not stop an existing broadcast when a new start is rejected" time="0.000862375">
+        </testcase>
+        <testcase classname="src/browserBroadcast.test.ts" name="browser broadcasting connection lifecycle &gt; closes the peer and stops an accepted session if negotiation fails" time="0.000489375">
+        </testcase>
+    </testsuite>
+</testsuites>

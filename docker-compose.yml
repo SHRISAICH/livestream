@@ -1,0 +1,76 @@
+name: stratalive-local
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: stratalive
+      POSTGRES_USER: stratalive
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U stratalive -d stratalive']
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      retries: 20
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ':9001'
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes: [minio_data:/data]
+    healthcheck:
+      test: [CMD, curl, -fsS, 'http://localhost:9000/minio/health/live']
+      interval: 5s
+      retries: 20
+  srs:
+    image: ossrs/srs:5
+    command: ./objs/srs -c conf/stratalive.conf
+    volumes: ['./srs.conf:/usr/local/srs/conf/stratalive.conf:ro']
+    ports: ['127.0.0.1:11935:1935', '127.0.0.1:18000:18000/udp']
+    healthcheck:
+      test: [CMD, bash, -c, 'echo > /dev/tcp/127.0.0.1/1935']
+      interval: 5s
+      retries: 20
+    depends_on:
+      backend: {condition: service_healthy}
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/stratalive
+      SPRING_DATASOURCE_USERNAME: stratalive
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      MINIO_ENDPOINT: http://minio:9000
+      SRS_HLS_BASE: /hls
+      SRS_API: http://srs:1985
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      minio: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS http://localhost:8080/actuator/health || exit 1']
+      interval: 10s
+      retries: 30
+  web:
+    build: ./frontend
+    ports: ['127.0.0.1:18080:80']
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1/']
+      interval: 5s
+      retries: 20
+    depends_on:
+      backend: {condition: service_healthy}
+      srs: {condition: service_healthy}
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:

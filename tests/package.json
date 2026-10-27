@@ -1,0 +1,7 @@
+{
+  "name": "stratalive-protocol-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "webrtc": "node webrtc.mjs" },
+  "devDependencies": { "werift": "0.25.2" }
+}
