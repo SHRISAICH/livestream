@@ -101,3 +101,4 @@ See [docs/testing.md](docs/testing.md) for the verified flows and limits.
 - Private video playback downloads the authorized file into the browser before playing. Public playback uses HTTP ranges directly.
 - The first startup seeds the admin account. Changing ADMIN_PASSWORD later does not reset its stored password.
 - Test records remain in the local database for inspection; platform statistics count actual stored records.
+# stratalive
