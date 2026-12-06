@@ -808,28 +808,36 @@ function VideoPage({ user }: { user: UserData | null }) {
     [source, setSource] = useState(""),
     [playError, setPlayError] = useState("");
   useEffect(() => {
+    setSource("");
+    setPlayError("");
     if (!v) return;
     if (v.published) {
       setSource("/api/videos/" + v.id + "/content");
       return;
     }
+    const controller = new AbortController();
     let url = "";
     fetch("/api/videos/" + v.id + "/content", {
       headers: { Authorization: "Bearer " + getToken() },
+      signal: controller.signal,
     })
       .then((r) => {
         if (!r.ok) throw new Error("Could not load private video");
         return r.blob();
       })
       .then((b) => {
+        if (controller.signal.aborted) return;
         url = URL.createObjectURL(b);
         setSource(url);
       })
-      .catch((e) => setPlayError(e.message));
+      .catch((e) => {
+        if (!controller.signal.aborted) setPlayError(e.message);
+      });
     return () => {
+      controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [v]);
+  }, [v, user?.id]);
   if (error)
     return (
       <section className="shell empty">
@@ -929,16 +937,25 @@ function Notifications({
   setList,
 }: {
   list: Dict[];
-  setList: (x: Dict[]) => void;
+  setList: React.Dispatch<React.SetStateAction<Dict[]>>;
 }) {
+  const [error, setError] = useState("");
   async function read(n: Dict) {
-    await api("/notifications/" + n.id + "/read", { method: "POST" });
-    setList(list.map((x) => (x.id === n.id ? { ...x, is_read: true } : x)));
+    setError("");
+    try {
+      await api("/notifications/" + n.id + "/read", { method: "POST" });
+      setList((current) =>
+        current.map((x) => (x.id === n.id ? { ...x, is_read: true } : x)),
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    }
   }
   return (
     <section className="shell section narrow">
       <div className="eyebrow">STAY IN THE LOOP</div>
       <h1>Notifications</h1>
+      {error && <p className="error" role="alert">{error}</p>}
       <div className="stack">
         {list.length ? (
           list.map((n) => (

@@ -58,6 +58,7 @@ public class Api {
   record VideoInput(@NotBlank @Size(max=150) String title,@Size(max=5000) String description,boolean published) {}
   record ChatInput(@NotBlank @Size(max=500) String body) {}
   record ReportInput(UUID streamId,UUID videoId,@NotBlank @Size(max=500) String reason) {}
+  record EnabledInput(@NotNull Boolean enabled) {}
   UUID id(Authentication a) { if(a==null || !(a.getPrincipal() instanceof UUID)) throw new ApiError(HttpStatus.UNAUTHORIZED,"Login required"); return (UUID)a.getPrincipal(); }
   String role(UUID id) { var r=db.queryForList("select role from users where id=? and enabled=true",id); if(r.isEmpty()) throw new ApiError(HttpStatus.UNAUTHORIZED,"Account disabled"); return (String)r.getFirst().get("role"); }
   void creator(UUID id) { if(!Set.of("CREATOR","ADMIN").contains(role(id))) throw new ApiError(HttpStatus.FORBIDDEN,"Creator account required"); }
@@ -286,9 +287,9 @@ public class Api {
     db.update("update users set role=? where id=?",requested,uid);
     if(requested.equals("VIEWER")) stopCreatorStreams(uid);
   }
-  @PostMapping("/admin/users/{uid}/enabled") void setEnabled(Authentication a,@PathVariable UUID uid,@RequestBody Map<String,Boolean> x) {
+  @PostMapping("/admin/users/{uid}/enabled") void setEnabled(Authentication a,@PathVariable UUID uid,@Valid @RequestBody EnabledInput x) {
     admin(id(a));if(uid.equals(id(a))) throw new ApiError(HttpStatus.BAD_REQUEST,"Cannot disable yourself");
-    boolean enabled=Boolean.TRUE.equals(x.get("enabled"));
+    boolean enabled=x.enabled();
     db.update("update users set enabled=? where id=?",enabled,uid);
     if(!enabled) stopCreatorStreams(uid);
   }

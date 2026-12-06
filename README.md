@@ -92,6 +92,8 @@ npm run build
 npm audit
 ```
 
+For frontend development, start the Compose services, then run `npm run dev` from `frontend/`. The Vite server proxies API, WebSocket, and HLS requests through `http://127.0.0.1:18080`.
+
 See [docs/testing.md](docs/testing.md) for the verified flows and limits.
 
 ## Local development limits
